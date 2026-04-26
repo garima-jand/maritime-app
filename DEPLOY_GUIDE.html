@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maritime App — Deploy Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --ocean: #0d3b6e;
+    --teal: #00b4d8;
+    --aqua: #90e0ef;
+    --cream: #fdf6ec;
+    --gold: #f4a261;
+    --green: #52b788;
+    --red: #e63946;
+    --white: #ffffff;
+    --muted: #8899aa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated sea background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(0,180,216,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(13,59,110,0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 100%, rgba(0,180,216,0.05) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 60px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+
+  .ship-icon {
+    font-size: 52px;
+    display: block;
+    margin-bottom: 16px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  .header h1 span { color: var(--teal); }
+
+  .header p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 300;
+  }
+
+  .badge {
+    display: inline-block;
+    margin-top: 20px;
+    background: rgba(0,180,216,0.15);
+    border: 1px solid rgba(0,180,216,0.3);
+    color: var(--teal);
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+  }
+
+  /* STEPS */
+  .steps { display: flex; flex-direction: column; gap: 24px; }
+
+  .step {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .step:hover {
+    border-color: rgba(0,180,216,0.3);
+    transform: translateX(4px);
+  }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--teal), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .step:hover::before { opacity: 1; }
+
+  .step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .step-num {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    background: linear-gradient(135deg, var(--ocean), var(--teal));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,180,216,0.3);
+  }
+
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--white);
+    flex: 1;
+  }
+
+  .step-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  .step-emoji {
+    font-size: 28px;
+  }
+
+  .step-body { padding-left: 64px; }
+
+  .step-body p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: rgba(253,246,236,0.8);
+    margin-bottom: 16px;
+  }
+
+  /* Action items */
+  .action-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .action-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    color: rgba(253,246,236,0.85);
+    line-height: 1.6;
+  }
+
+  .action-list li::before {
+    content: '→';
+    color: var(--teal);
+    font-weight: bold;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  /* Code blocks */
+  .code-block {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-left: 3px solid var(--teal);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--aqua);
+    margin: 12px 0;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.7;
+  }
+
+  .code-block .comment { color: var(--muted); }
+  .code-block .key { color: var(--gold); }
+  .code-block .val { color: var(--green); }
+
+  /* Highlight boxes */
+  .info-box {
+    background: rgba(0,180,216,0.08);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-size: 14px;
+    color: var(--aqua);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .info-box .icon { font-size: 18px; flex-shrink: 0; }
+
+  .warning-box {
+    background: rgba(244,162,97,0.08);
+    border: 1px solid rgba(244,162,97,0.25);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-size: 14px;
+    color: var(--gold);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .success-box {
+    background: rgba(82,183,136,0.1);
+    border: 1px solid rgba(82,183,136,0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-size: 14px;
+    color: var(--green);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  /* ENV table */
+  .env-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    margin: 12px 0;
+  }
+
+  .env-table th {
+    background: rgba(0,180,216,0.1);
+    color: var(--teal);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 500;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .env-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: rgba(253,246,236,0.8);
+    vertical-align: top;
+  }
+
+  .env-table td:first-child { color: var(--gold); }
+  .env-table tr:last-child td { border-bottom: none; }
+  .env-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Demo logins */
+  .login-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .login-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13px;
+  }
+
+  .login-card .email {
+    color: var(--teal);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .login-card .pass {
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  .login-card .desc {
+    color: rgba(253,246,236,0.6);
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* FINAL STEP */
+  .final-step {
+    background: linear-gradient(135deg, rgba(0,180,216,0.12), rgba(13,59,110,0.4));
+    border: 1px solid rgba(0,180,216,0.35);
+    border-radius: 20px;
+    padding: 40px 32px;
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .final-step .big-emoji { font-size: 60px; margin-bottom: 16px; display: block; }
+
+  .final-step h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .final-step p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+
+  .url-preview {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(0,180,216,0.3);
+    border-radius: 12px;
+    padding: 16px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    color: var(--aqua);
+    display: inline-block;
+    letter-spacing: 0.5px;
+  }
+
+  .url-preview span { color: var(--teal); }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,180,216,0.3), transparent);
+    margin: 12px 0;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,180,216,0.3); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <span class="ship-icon">🚢</span>
+    <h1>Deploy <span>MaritimeCareerIQ</span><br>to the Cloud</h1>
+    <p>One-time setup • ~15 minutes • Free forever on Railway</p>
+    <div class="badge">⚓ maritimecareeriq.up.railway.app</div>
+  </div>
+
+  <div class="steps">
+
+    <!-- STEP 1 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-title">Create a GitHub account & repo</div>
+          <div class="step-subtitle">Free — takes 2 minutes</div>
+        </div>
+        <div class="step-emoji">🐙</div>
+      </div>
+      <div class="step-body">
+        <ul class="action-list">
+          <li>Go to <strong>github.com</strong> → Sign Up (free account)</li>
+          <li>Click the <strong>+</strong> icon (top right) → <strong>New repository</strong></li>
+          <li>Name it <strong>maritime-app</strong> → keep it Public → click <strong>Create repository</strong></li>
+          <li>On the next screen, click <strong>"uploading an existing file"</strong></li>
+          <li>Drag and drop the <strong>entire maritime-deploy folder</strong> (everything inside it) onto the page</li>
+          <li>Scroll down → click <strong>Commit changes</strong></li>
+        </ul>
+        <div class="info-box">
+          <span class="icon">💡</span>
+          <span>Upload everything: backend/, frontend/, database/, railway.json, nixpacks.toml, .gitignore, .env — all of it.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <div>
+          <div class="step-title">Deploy on Railway</div>
+          <div class="step-subtitle">This hosts your Node.js backend</div>
+        </div>
+        <div class="step-emoji">🚂</div>
+      </div>
+      <div class="step-body">
+        <ul class="action-list">
+          <li>Go to <strong>railway.app</strong> → click <strong>Start a New Project</strong></li>
+          <li>Choose <strong>"Deploy from GitHub repo"</strong> → log in with GitHub when asked</li>
+          <li>Select your <strong>maritime-app</strong> repository</li>
+          <li>Railway will detect Node.js automatically and start building ✅</li>
+        </ul>
+        <div class="warning-box">
+          <span class="icon">⚠️</span>
+          <span>Don't panic if the first deploy fails — it's expected! The database isn't set up yet. Follow Steps 3 & 4 and it'll work.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">3</div>
+        <div>
+          <div class="step-title">Add a MySQL database</div>
+          <div class="step-subtitle">Railway gives you a free MySQL server</div>
+        </div>
+        <div class="step-emoji">🗄️</div>
+      </div>
+      <div class="step-body">
+        <ul class="action-list">
+          <li>In your Railway project dashboard, click <strong>"+ New"</strong> (top right)</li>
+          <li>Choose <strong>"Database"</strong> → select <strong>"MySQL"</strong></li>
+          <li>Railway creates a MySQL server and connects it to your project automatically</li>
+          <li>Click on the MySQL service → go to the <strong>"Query"</strong> tab</li>
+          <li>Open your <strong>database/schema.sql</strong> file in Notepad, copy ALL the text</li>
+          <li>Paste it into the Railway query box → click <strong>Run Query</strong></li>
+        </ul>
+        <div class="success-box">
+          <span class="icon">✅</span>
+          <span>This creates all 19 tables, 30 shipping companies, 8 demo student accounts, salary data — everything!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">4</div>
+        <div>
+          <div class="step-title">Set Environment Variables</div>
+          <div class="step-subtitle">Tell the backend how to reach the database</div>
+        </div>
+        <div class="step-emoji">🔑</div>
+      </div>
+      <div class="step-body">
+        <ul class="action-list">
+          <li>Click on your <strong>backend service</strong> (not the MySQL one) in Railway</li>
+          <li>Go to the <strong>"Variables"</strong> tab</li>
+          <li>Click <strong>"+ New Variable"</strong> and add each one below:</li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <table class="env-table">
+          <tr>
+            <th>Variable Name</th>
+            <th>Where to find the value</th>
+          </tr>
+          <tr>
+            <td>DB_HOST</td>
+            <td>Click MySQL service → Variables tab → copy MYSQLHOST</td>
+          </tr>
+          <tr>
+            <td>DB_USER</td>
+            <td>Copy MYSQLUSER from MySQL service Variables</td>
+          </tr>
+          <tr>
+            <td>DB_PASSWORD</td>
+            <td>Copy MYSQLPASSWORD from MySQL service Variables</td>
+          </tr>
+          <tr>
+            <td>DB_NAME</td>
+            <td>Copy MYSQLDATABASE from MySQL service Variables</td>
+          </tr>
+          <tr>
+            <td>DB_PORT</td>
+            <td>Copy MYSQLPORT from MySQL service Variables</td>
+          </tr>
+          <tr>
+            <td>JWT_SECRET</td>
+            <td>Type any long random text, e.g. <code>maritime_secret_2024_abc</code></td>
+          </tr>
+        </table>
+
+        <div class="info-box">
+          <span class="icon">💡</span>
+          <span>Railway auto-restarts your app every time you save a variable. After adding all 6, your app will fully connect to the database.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">5</div>
+        <div>
+          <div class="step-title">Get your public link</div>
+          <div class="step-subtitle">One click — works anywhere, any device</div>
+        </div>
+        <div class="step-emoji">🌐</div>
+      </div>
+      <div class="step-body">
+        <ul class="action-list">
+          <li>Click on your backend service in Railway</li>
+          <li>Go to the <strong>"Settings"</strong> tab → scroll to <strong>"Networking"</strong></li>
+          <li>Click <strong>"Generate Domain"</strong></li>
+          <li>Railway gives you a URL like <code>maritime-app-production.up.railway.app</code></li>
+          <li>Bookmark it, share it, open it on your phone — it just works! 🎉</li>
+        </ul>
+        <div class="success-box">
+          <span class="icon">🎉</span>
+          <span>No VS Code. No CMD. No MySQL. Just click the link and your full app opens anywhere in the world.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEMO LOGINS -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">★</div>
+        <div>
+          <div class="step-title">Demo Login Accounts</div>
+          <div class="step-subtitle">Already loaded into your database from schema.sql</div>
+        </div>
+        <div class="step-emoji">👤</div>
+      </div>
+      <div class="step-body">
+        <p>All passwords are <strong>password123</strong></p>
+        <div class="login-grid">
+          <div class="login-card">
+            <div class="email">arjun@maritime.com</div>
+            <div class="pass">password123</div>
+            <div class="desc">PCM 78.5%, Rank 120 — eligible ~20 companies</div>
+          </div>
+          <div class="login-card">
+            <div class="email">priya@maritime.com</div>
+            <div class="pass">password123</div>
+            <div class="desc">PCM 82%, Rank 85 — Selected by Maersk</div>
+          </div>
+          <div class="login-card">
+            <div class="email">ananya@maritime.com</div>
+            <div class="pass">password123</div>
+            <div class="desc">PCM 88%, Rank 42 — top scorer</div>
+          </div>
+          <div class="login-card">
+            <div class="email">sneha@maritime.com</div>
+            <div class="pass">password123</div>
+            <div class="desc">PCM 70%, female, swimming certified</div>
+          </div>
+          <div class="login-card">
+            <div class="email">rohit@maritime.com</div>
+            <div class="pass">password123</div>
+            <div class="desc">PCM 65%, no swimming — mid-tier</div>
+          </div>
+          <div class="login-card">
+            <div class="email">meera@maritime.com</div>
+            <div class="pass">password123</div>
+            <div class="desc">PCM 73%, Rank 180, female cadet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINAL -->
+    <div class="final-step">
+      <span class="big-emoji">⚓</span>
+      <h2>You're Live on the Internet!</h2>
+      <p>Your app runs 24/7 — no laptop needed, no VS Code, no MySQL</p>
+      <div class="url-preview">
+        <span>https://</span>maritime-app-production<span>.up.railway.app</span>
+      </div>
+      <br><br>
+      <div style="color: var(--muted); font-size: 13px; line-height: 1.8;">
+        🆓 Railway's free tier: 500 hours/month — plenty for a project<br>
+        📱 Works on phone, tablet, any browser<br>
+        🔗 Share the link with anyone — they can register & use it<br>
+        💾 Data persists — everything saved in the cloud database
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
